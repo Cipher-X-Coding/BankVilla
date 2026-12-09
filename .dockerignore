@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+data/
+assets/uploads/
+backups/
+__pycache__/
+*.py[cod]
+tests/
+README.md
+MASTER_PROMPT_V2.0.md
