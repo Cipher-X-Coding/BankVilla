@@ -181,7 +181,8 @@ img { display: block; max-width: 100%; object-fit: cover; }
 .booking-fields input:focus { border-color: #73907c; background: white; box-shadow: 0 0 0 4px #73907c18; outline: 0; }
 .booking-fields input::placeholder { color: #a1a59c; }
 .booking-fields input[type="tel"] { direction: ltr; text-align: left; }
-.date-picker-field { position: relative; grid-column: 1 / 3; display: grid; gap: 7px; color: #69736a; font-size: 11px; }
+.date-picker-field { position: relative; z-index: 1; grid-column: 1 / 3; display: grid; gap: 7px; color: #69736a; font-size: 11px; }
+.date-picker-field.calendar-open { z-index: 20; }
 .field-label { color: #69736a; }
 .date-picker-trigger { width: 100%; min-height: 50px; padding: 0 13px; display: flex; align-items: center; gap: 11px; border: 1px solid #dedfd6; border-radius: 10px; background: var(--white); color: var(--ink); text-align: right; cursor: pointer; transition: border-color .2s, box-shadow .2s, background .2s, transform .2s; }
 .date-picker-trigger:hover, .date-picker-trigger[aria-expanded="true"] { border-color: #829a84; background: #fff; box-shadow: 0 0 0 4px #73907c12; }
@@ -190,7 +191,7 @@ img { display: block; max-width: 100%; object-fit: cover; }
 #booking-date-label { flex: 1; font-size: 12px; font-weight: 600; }
 .date-picker-chevron { color: var(--clay); font-size: 19px; transition: transform .2s; }
 .date-picker-trigger[aria-expanded="true"] .date-picker-chevron { transform: rotate(180deg); }
-.jalali-picker { width: 100%; max-width: 360px; margin-top: 2px; padding: 10px; border: 1px solid #e4e5dc; border-radius: 13px; background: #fffefa; box-shadow: 0 12px 28px #20382b16; color: var(--ink); animation: calendar-reveal .24s var(--ease-soft) both; }
+.jalali-picker { position: absolute; top: calc(100% + 6px); right: 0; z-index: 25; width: 100%; max-width: 360px; margin: 0; padding: 10px; border: 1px solid #e4e5dc; border-radius: 13px; background: #fffefa; box-shadow: 0 16px 36px #20382b28; color: var(--ink); animation: calendar-reveal .24s var(--ease-soft) both; }
 .calendar-heading { display: grid; grid-template-columns: 32px 1fr 32px; align-items: center; gap: 8px; margin-bottom: 8px; text-align: center; }
 .calendar-heading > div { display: grid; gap: 1px; }
 .calendar-eyebrow { color: #869085; font-size: 8px; }

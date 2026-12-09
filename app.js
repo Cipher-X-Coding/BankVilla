@@ -82,6 +82,7 @@ function renderJalaliCalendar() {
 }
 function closeJalaliCalendar({ restoreFocus = false } = {}) {
   $("#jalali-picker").hidden = true;
+  $(".date-picker-field").classList.remove("calendar-open");
   $("#booking-date-trigger").setAttribute("aria-expanded", "false");
   if (restoreFocus) $("#booking-date-trigger").focus();
 }
@@ -91,6 +92,7 @@ function openJalaliCalendar() {
   calendarMonthStart = startOfJalaliMonth(isoToUTCDate($("#booking-date").value));
   renderJalaliCalendar();
   picker.hidden = false;
+  $(".date-picker-field").classList.add("calendar-open");
   $("#booking-date-trigger").setAttribute("aria-expanded", "true");
 }
 function selectBookingDate(value) {
