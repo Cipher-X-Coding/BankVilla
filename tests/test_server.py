@@ -15,7 +15,7 @@ class ServerTests(unittest.TestCase):
         cls.original_db_path = server.DB_PATH
         cls.original_admin_password = server.ADMIN_PASSWORD
         server.ADMIN_PASSWORD = "unit-test-password"
-        cls.httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), server.KajaHandler)
+        cls.httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), server.BankVillaHandler)
         cls.port = cls.httpd.server_address[1]
         cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
         cls.thread.start()
@@ -64,7 +64,7 @@ class ServerTests(unittest.TestCase):
         status, _, body = self.request("GET", "/villa/forest-house", headers={"Host": f"127.0.0.1:{self.port}"})
         self.assertEqual(status, 200)
         text = body.decode()
-        self.assertIn('property="og:title" content="خانه‌ی جنگل‌نشین در رامسر — کاجا"', text)
+        self.assertIn('property="og:title" content="خانه‌ی جنگل‌نشین در رامسر — بانک ویلا"', text)
         self.assertIn('property="og:image"', text)
         self.assertIn("/assets/og/forest-house.jpg", text)
 
@@ -78,6 +78,14 @@ class ServerTests(unittest.TestCase):
         second = self.request("POST", "/api/bookings", payload)
         self.assertEqual(first[0], 201)
         self.assertEqual(second[0], 409)
+
+    def test_iranian_phone_formats_and_persian_digits(self):
+        self.assertEqual(server.normalize_phone("09123456789"), "09123456789")
+        self.assertEqual(server.normalize_phone("+989123456789"), "+989123456789")
+        self.assertEqual(server.normalize_phone("۰۹۱۲۳۴۵۶۷۸۹"), "09123456789")
+        self.assertEqual(server.normalize_phone("+۹۸۹۱۲۳۴۵۶۷۸۹"), "+989123456789")
+        with self.assertRaises(ValueError):
+            server.normalize_phone("0912345678")
 
     def test_bad_phone_and_unavailable_property_are_rejected(self):
         day, time = self.future_slot()

@@ -10,6 +10,13 @@ let appointmentType = "visit";
 let galleryIndex = 0;
 let toastTimer;
 let revealObserver;
+let calendarMonthStart = null;
+let minBookingDate = "";
+let maxBookingDate = "";
+const jalaliDateFormatter = new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn", { year: "numeric", month: "numeric", day: "numeric", timeZone: "UTC" });
+const jalaliMonthFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", timeZone: "UTC" });
+const persianFullDateFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+const persianDigits = new Intl.NumberFormat("fa-IR");
 
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const showToast = message => {
@@ -19,6 +26,83 @@ const showToast = message => {
   toastTimer = setTimeout(() => toast.classList.remove("visible"), 2600);
 };
 const localDateString = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const isoToUTCDate = value => {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day, 12));
+};
+const utcDateToISO = date => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+const addUTCDays = (date, days) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days, 12));
+function getJalaliParts(date) {
+  const parts = Object.fromEntries(jalaliDateFormatter.formatToParts(date).map(part => [part.type, part.value]));
+  return { year: Number(parts.year), month: Number(parts.month), day: Number(parts.day) };
+}
+function startOfJalaliMonth(date) {
+  return addUTCDays(date, 1 - getJalaliParts(date).day);
+}
+function jalaliMonthLength(monthStart) {
+  const month = getJalaliParts(monthStart);
+  for (let day = 1; day <= 31; day++) {
+    const next = getJalaliParts(addUTCDays(monthStart, day));
+    if (next.month !== month.month || next.year !== month.year) return day;
+  }
+  return 30;
+}
+function shiftJalaliMonth(monthStart, direction) {
+  return startOfJalaliMonth(addUTCDays(monthStart, direction > 0 ? jalaliMonthLength(monthStart) : -1));
+}
+function formatJalaliDate(value) {
+  const parts = Object.fromEntries(persianFullDateFormatter.formatToParts(isoToUTCDate(value)).map(part => [part.type, part.value]));
+  return `${parts.weekday}، ${parts.day} ${parts.month} ${parts.year}`;
+}
+function renderJalaliCalendar() {
+  if (!calendarMonthStart) return;
+  const start = calendarMonthStart;
+  const month = getJalaliParts(start);
+  const selectedISO = $("#booking-date").value;
+  const offset = (start.getUTCDay() + 1) % 7;
+  $("#calendar-month-title").textContent = jalaliMonthFormatter.format(start);
+  $("#calendar-selection").textContent = selectedISO ? formatJalaliDate(selectedISO) : "";
+  const previousMonthEnd = addUTCDays(start, -1);
+  const nextMonthStart = shiftJalaliMonth(start, 1);
+  $("#calendar-prev").disabled = utcDateToISO(previousMonthEnd) < minBookingDate;
+  $("#calendar-next").disabled = utcDateToISO(nextMonthStart) > maxBookingDate;
+  const todayISO = localDateString(new Date());
+  const days = [];
+  const cellCount = Math.ceil((offset + jalaliMonthLength(start)) / 7) * 7;
+  for (let index = 0; index < cellCount; index++) {
+    const date = addUTCDays(start, index - offset);
+    const iso = utcDateToISO(date);
+    const parts = getJalaliParts(date);
+    const inMonth = parts.year === month.year && parts.month === month.month;
+    const disabled = !inMonth || iso < minBookingDate || iso > maxBookingDate;
+    const classes = ["calendar-day", !inMonth ? "outside-month" : "", iso === selectedISO ? "selected" : "", iso === todayISO ? "today" : ""].filter(Boolean).join(" ");
+    days.push(`<button class="${classes}" type="button" role="gridcell" data-calendar-date="${iso}" aria-label="${escapeHTML(formatJalaliDate(iso))}" aria-selected="${String(iso === selectedISO)}" ${disabled ? "disabled" : ""}>${persianDigits.format(parts.day)}</button>`);
+  }
+  $("#jalali-calendar-grid").innerHTML = days.join("");
+}
+function closeJalaliCalendar({ restoreFocus = false } = {}) {
+  $("#jalali-picker").hidden = true;
+  $(".date-picker-field").classList.remove("calendar-open");
+  $("#booking-date-trigger").setAttribute("aria-expanded", "false");
+  if (restoreFocus) $("#booking-date-trigger").focus();
+}
+function openJalaliCalendar() {
+  const picker = $("#jalali-picker");
+  if (!picker.hidden) { closeJalaliCalendar(); return; }
+  calendarMonthStart = startOfJalaliMonth(isoToUTCDate($("#booking-date").value));
+  renderJalaliCalendar();
+  picker.hidden = false;
+  $(".date-picker-field").classList.add("calendar-open");
+  $("#booking-date-trigger").setAttribute("aria-expanded", "true");
+}
+function selectBookingDate(value) {
+  if (value < minBookingDate || value > maxBookingDate) return;
+  $("#booking-date").value = value;
+  $("#booking-date-label").textContent = formatJalaliDate(value);
+  renderJalaliCalendar();
+  closeJalaliCalendar({ restoreFocus: true });
+  $("#booking-date").dispatchEvent(new Event("change", { bubbles: true }));
+}
 const currentSlug = () => {
   const fromPath = location.pathname.match(/^\/villa\/([^/]+)\/?$/)?.[1];
   return decodeURIComponent(fromPath || new URLSearchParams(location.search).get("villa") || "forest-house");
@@ -34,8 +118,8 @@ async function requestJSON(url, options = {}) {
 }
 
 function renderError(message) {
-  appRoot.innerHTML = `<section class="load-error"><span class="error-mark">!</span><h1>این ملک در دسترس نیست.</h1><p>${escapeHTML(message)}</p><a href="/villa/forest-house">بازگشت به صفحه‌ی نمونه‌ی کاجا <span>↙</span></a></section>`;
-  document.title = "ملک پیدا نشد — کاجا";
+  appRoot.innerHTML = `<section class="load-error"><span class="error-mark">!</span><h1>این ملک در دسترس نیست.</h1><p>${escapeHTML(message)}</p><a href="/villa/forest-house">بازگشت به صفحه‌ی نمونه‌ی بانک ویلا <span>↙</span></a></section>`;
+  document.title = "ملک پیدا نشد — بانک ویلا";
 }
 
 function revealPropertyContent() {
@@ -62,8 +146,8 @@ function revealPropertyContent() {
 
 function renderProperty(property) {
   activeProperty = property;
-  document.title = `${property.title} در ${property.city} — کاجا`;
-  $("meta[name=description]").content = `${property.title} در ${property.city}؛ عکس‌ها، جزئیات ملک و امکان درخواست بازدید از کاجا.`;
+  document.title = `${property.title} در ${property.city} — بانک ویلا`;
+  $("meta[name=description]").content = `${property.title} در ${property.city}؛ عکس‌ها، جزئیات ملک و امکان درخواست بازدید از بانک ویلا.`;
   $("#booking-property-name").textContent = `${property.title} · ${property.city}، ${property.province}`;
   const isLand = property.type === "land";
   const facts = isLand
@@ -92,7 +176,7 @@ function renderProperty(property) {
   const mapActions = mapLinks ? `<div class="map-links" aria-label="مشاهده‌ی موقعیت روی نقشه">${mapLinks}</div>` : "";
 
   appRoot.innerHTML = `<article class="property-app" id="overview">
-    <div class="property-topline"><span class="topline-left"><i></i> معرفی اختصاصی کاجا</span><span class="listing-id">${escapeHTML(property.slug)}</span></div>
+    <div class="property-topline"><span class="topline-left"><i></i> معرفی اختصاصی بانک ویلا</span><span class="listing-id">${escapeHTML(property.slug)}</span></div>
     <section class="property-gallery" aria-label="تصاویر ملک">${gallery}<span class="gallery-total">${images.length} عکس <b>↗</b></span><span class="gallery-caption">${escapeHTML(property.city)} · ${escapeHTML(property.province)}</span></section>
     <section class="property-intro"><div class="intro-copy"><div class="property-kicker"><span>${escapeHTML(property.tag)}</span><i></i><span>${escapeHTML(property.kind)}</span></div><h1>${escapeHTML(property.title)}</h1><p class="location-line"><span>⌖</span>${escapeHTML(property.city)}، ${escapeHTML(property.province)}</p></div><div class="price-block"><span>قیمت پیشنهادی</span><strong>${escapeHTML(property.price)}</strong><small>${escapeHTML(property.price_note)}</small></div></section>
     <div class="property-content"><div class="property-main-column">
@@ -110,9 +194,13 @@ function renderProperty(property) {
   tomorrow.setDate(tomorrow.getDate() + 1);
   const latestDate = new Date();
   latestDate.setDate(latestDate.getDate() + 365);
-  $("#booking-date").min = localDateString(tomorrow);
-  $("#booking-date").max = localDateString(latestDate);
-  $("#booking-date").value = localDateString(tomorrow);
+  minBookingDate = localDateString(tomorrow);
+  maxBookingDate = localDateString(latestDate);
+  $("#booking-date").value = minBookingDate;
+  $("#booking-date-label").textContent = formatJalaliDate(minBookingDate);
+  calendarMonthStart = startOfJalaliMonth(isoToUTCDate(minBookingDate));
+  renderJalaliCalendar();
+  closeJalaliCalendar();
   revealPropertyContent();
   loadSlots();
 }
@@ -156,7 +244,7 @@ async function copyLink() {
 }
 async function shareProperty() {
   try {
-    if (navigator.share) await navigator.share({ title: `${activeProperty.title} — کاجا`, text: `مشاهده‌ی عکس‌ها و جزئیات ${activeProperty.title}`, url: getLink() });
+    if (navigator.share) await navigator.share({ title: `${activeProperty.title} — بانک ویلا`, text: `مشاهده‌ی عکس‌ها و جزئیات ${activeProperty.title}`, url: getLink() });
     else await copyLink();
   } catch (error) { if (error.name !== "AbortError") showToast("امکان اشتراک‌گذاری باز نشد؛ لینک را کپی کنید."); }
 }
@@ -207,6 +295,27 @@ appRoot.addEventListener("click", event => {
 $(".app-dock [data-book-current]").addEventListener("click", () => openBooking("visit"));
 $("#share-property").addEventListener("click", shareProperty);
 $("#booking-date").addEventListener("change", loadSlots);
+$("#booking-date-trigger").addEventListener("click", openJalaliCalendar);
+$("#calendar-prev").addEventListener("click", () => {
+  if ($("#calendar-prev").disabled) return;
+  calendarMonthStart = shiftJalaliMonth(calendarMonthStart, -1);
+  renderJalaliCalendar();
+});
+$("#calendar-next").addEventListener("click", () => {
+  if ($("#calendar-next").disabled) return;
+  calendarMonthStart = shiftJalaliMonth(calendarMonthStart, 1);
+  renderJalaliCalendar();
+});
+$("#jalali-calendar-grid").addEventListener("click", event => {
+  const day = event.target.closest("[data-calendar-date]");
+  if (day && !day.disabled) selectBookingDate(day.dataset.calendarDate);
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest(".date-picker-field") && !$("#jalali-picker").hidden) closeJalaliCalendar();
+});
+bookingDialog.addEventListener("cancel", event => {
+  if (!$("#jalali-picker").hidden) { event.preventDefault(); closeJalaliCalendar(); }
+});
 $$(".app-dock a").forEach(link => link.addEventListener("click", event => {
   const target = $(link.getAttribute("href"));
   if (!target) return;
