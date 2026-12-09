@@ -26,7 +26,7 @@ fi
 
 chmod 600 .env
 docker compose config --quiet
-docker compose up -d --build
+docker compose up -d --build --remove-orphans
 
 printf '\nBank Villa is starting over HTTP. Open http://SERVER_IP/ in your browser.\n'
 printf 'Admin dashboard: http://SERVER_IP/admin\n'

@@ -8,8 +8,8 @@ services:
     environment:
       HOST: 0.0.0.0
       PORT: 4175
-    expose:
-      - "4175"
+    ports:
+      - "80:4175"
     volumes:
       - bankvilla_data:/app/data
       - bankvilla_uploads:/app/assets/uploads
@@ -27,21 +27,6 @@ services:
       retries: 3
       start_period: 10s
 
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      app:
-        condition: service_healthy
-
 volumes:
   bankvilla_data:
   bankvilla_uploads:
-  caddy_data:
-  caddy_config:
