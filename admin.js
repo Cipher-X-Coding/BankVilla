@@ -104,7 +104,7 @@ function renderPropertyList() {
   container.innerHTML = properties.map(property => `<article class="property-row">
     <img src="${esc(property.cover || property.images[0] || "")}" alt="" loading="lazy" />
     <div><h3>${esc(property.title)}${property.active ? '<span class="status-chip">منتشر</span>' : '<span class="status-chip off">پیش‌نویس</span>'}</h3><p>${esc(property.city)} · ${esc(property.kind)} · ${esc(property.price)}</p><small>لینک: /villa/${esc(property.slug)}</small></div>
-    <div class="property-row-actions"><button type="button" data-copy-slug="${esc(property.slug)}">کپی لینک</button><a href="/villa/${encodeURIComponent(property.slug)}" target="_blank" rel="noopener">نمایش ↗</a><button type="button" data-edit="${property.id}">ویرایش</button><button type="button" data-toggle="${property.id}">${property.active ? "پنهان‌کردن" : "انتشار"}</button></div>
+    <div class="property-row-actions"><button type="button" data-copy-slug="${esc(property.slug)}">کپی لینک</button><a href="/villa/${encodeURIComponent(property.slug)}" target="_blank" rel="noopener">نمایش <span class="icon-glyph">↗</span></a><button type="button" data-edit="${property.id}">ویرایش</button><button type="button" data-toggle="${property.id}">${property.active ? "پنهان‌کردن" : "انتشار"}</button></div>
   </article>`).join("");
 }
 

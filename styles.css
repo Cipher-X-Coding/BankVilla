@@ -23,12 +23,17 @@
   --shadow-md: 0 16px 44px rgba(29, 48, 38, .12);
   --sans: "Dana", Tahoma, "Segoe UI", sans-serif;
   --serif: "Dana", Tahoma, "Segoe UI", sans-serif;
+  --symbol-font: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", sans-serif;
   --gutter: clamp(20px, 6vw, 88px);
   --ease: cubic-bezier(.2, .75, .25, 1);
   --ease-soft: cubic-bezier(.22, 1, .36, 1);
   --tap: 46px;
 }
 * { box-sizing: border-box; }
+.icon-glyph, .share-icon, .fact-symbol, .amenity-check, .location-mark, .map-icon, .map-external, .booking-card-mark, .booking-assurance span, .dock-icon, .type-icon, .type-check, .calendar-symbol, .date-picker-chevron, .success-mark, .gallery-arrow {
+  font-family: var(--symbol-font);
+  font-variant-emoji: text;
+}
 html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.8 var(--sans); -webkit-font-smoothing: antialiased; }
 body.dialog-open { overflow: hidden; }

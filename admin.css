@@ -20,9 +20,11 @@
   --shadow-sm: 0 5px 18px rgba(29, 48, 38, .06);
   --shadow-md: 0 20px 60px rgba(17, 37, 28, .17);
   --sans: "Dana", Tahoma, "Segoe UI", sans-serif;
+  --symbol-font: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", sans-serif;
   --ease: cubic-bezier(.2, .75, .25, 1);
 }
 * { box-sizing: border-box; }
+.icon-glyph, .pine-mark { font-family: var(--symbol-font); font-variant-emoji: text; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.8 var(--sans); -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; }
 button { color: inherit; touch-action: manipulation; }

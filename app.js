@@ -118,7 +118,7 @@ async function requestJSON(url, options = {}) {
 }
 
 function renderError(message) {
-  appRoot.innerHTML = `<section class="load-error"><span class="error-mark">!</span><h1>این ملک در دسترس نیست.</h1><p>${escapeHTML(message)}</p><a href="/villa/forest-house">بازگشت به صفحه‌ی نمونه‌ی بانک ویلا <span>↙</span></a></section>`;
+  appRoot.innerHTML = `<section class="load-error"><span class="error-mark">!</span><h1>این ملک در دسترس نیست.</h1><p>${escapeHTML(message)}</p><a href="/villa/forest-house">بازگشت به صفحه‌ی نمونه‌ی بانک ویلا <span class="icon-glyph">↙</span></a></section>`;
   document.title = "ملک پیدا نشد — بانک ویلا";
 }
 
@@ -177,8 +177,8 @@ function renderProperty(property) {
 
   appRoot.innerHTML = `<article class="property-app" id="overview">
     <div class="property-topline"><span class="topline-left"><i></i> معرفی اختصاصی بانک ویلا</span><span class="listing-id">${escapeHTML(property.slug)}</span></div>
-    <section class="property-gallery" aria-label="تصاویر ملک">${gallery}<span class="gallery-total">${images.length} عکس <b>↗</b></span><span class="gallery-caption">${escapeHTML(property.city)} · ${escapeHTML(property.province)}</span></section>
-    <section class="property-intro"><div class="intro-copy"><div class="property-kicker"><span>${escapeHTML(property.tag)}</span><i></i><span>${escapeHTML(property.kind)}</span></div><h1>${escapeHTML(property.title)}</h1><p class="location-line"><span>⌖</span>${escapeHTML(property.city)}، ${escapeHTML(property.province)}</p></div><div class="price-block"><span>قیمت پیشنهادی</span><strong>${escapeHTML(property.price)}</strong><small>${escapeHTML(property.price_note)}</small></div></section>
+    <section class="property-gallery" aria-label="تصاویر ملک">${gallery}<span class="gallery-total">${images.length} عکس <b class="icon-glyph">↗</b></span><span class="gallery-caption">${escapeHTML(property.city)} · ${escapeHTML(property.province)}</span></section>
+    <section class="property-intro"><div class="intro-copy"><div class="property-kicker"><span>${escapeHTML(property.tag)}</span><i></i><span>${escapeHTML(property.kind)}</span></div><h1>${escapeHTML(property.title)}</h1><p class="location-line"><span class="icon-glyph">⌖</span>${escapeHTML(property.city)}، ${escapeHTML(property.province)}</p></div><div class="price-block"><span>قیمت پیشنهادی</span><strong>${escapeHTML(property.price)}</strong><small>${escapeHTML(property.price_note)}</small></div></section>
     <div class="property-content"><div class="property-main-column">
       <section class="spec-strip" aria-label="مشخصات اصلی">${specifications}</section>
       <section class="content-section description-section"><div class="section-label"><span>01</span><h2>حس‌وحال این ${isLand ? "زمین" : "خانه"}</h2></div><p>${escapeHTML(property.description)}</p><span class="editorial-quote">«</span></section>
@@ -186,7 +186,7 @@ function renderProperty(property) {
       <section class="location-section"><div class="location-mark" aria-hidden="true">⌖</div><div class="location-copy"><span class="small-label">موقعیت ملک</span><h2>${escapeHTML(property.address)}</h2><p>${escapeHTML(locationNote)}</p></div>${mapActions}<span class="location-lock">${hasLocation ? "نمایش موقعیت روی نقشه" : "دسترسی پس از هماهنگی"}</span></section>
       <p class="preview-disclaimer">پیش‌نمایش پلتفرم · اطلاعات و تصاویر این ملک نمونه‌اند.</p>
     </div>
-    <aside class="booking-card" id="visit"><div class="booking-card-top"><span class="booking-card-mark">✳</span><span>برای بازدید آماده‌اید؟</span></div><h2>اول از نزدیک<br /><em>حسش کنید.</em></h2><p>روز و ساعت دلخواه‌تان را بفرستید؛ هماهنگی نهایی با شما انجام می‌شود.</p><div class="booking-card-price"><span>قیمت پیشنهادی</span><b>${escapeHTML(property.price)}</b></div><button class="primary-cta" type="button" data-book-current>${bookingLabel}<span>↙</span></button><button class="secondary-cta" type="button" data-book-consult>رزرو وقت مشاوره<span>↙</span></button><button class="tertiary-cta" type="button" id="copy-link">کپی لینک همین ملک <span>↗</span></button><div class="booking-assurance"><span>◌</span>بدون تعهد؛ فقط یک گفت‌وگوی اولیه</div></aside></div>
+    <aside class="booking-card" id="visit"><div class="booking-card-top"><span class="booking-card-mark">✳</span><span>برای بازدید آماده‌اید؟</span></div><h2>اول از نزدیک<br /><em>حسش کنید.</em></h2><p>روز و ساعت دلخواه‌تان را بفرستید؛ هماهنگی نهایی با شما انجام می‌شود.</p><div class="booking-card-price"><span>قیمت پیشنهادی</span><b>${escapeHTML(property.price)}</b></div><button class="primary-cta" type="button" data-book-current>${bookingLabel}<span class="icon-glyph">↙</span></button><button class="secondary-cta" type="button" data-book-consult>رزرو وقت مشاوره<span class="icon-glyph">↙</span></button><button class="tertiary-cta" type="button" id="copy-link">کپی لینک همین ملک <span class="icon-glyph">↗</span></button><div class="booking-assurance"><span class="icon-glyph">◌</span>بدون تعهد؛ فقط یک گفت‌وگوی اولیه</div></aside></div>
   </article>`;
   $("#share-property").setAttribute("aria-label", `اشتراک‌گذاری لینک ${property.title}`);
   $(".app-dock [data-book-current]").setAttribute("aria-label", bookingLabel);
@@ -353,7 +353,7 @@ $("#booking-form").addEventListener("submit", async event => {
     await loadSlots();
   } finally {
     submit.disabled = false;
-    submit.innerHTML = "ثبت درخواست <span>↙</span>";
+    submit.innerHTML = "ثبت درخواست <span class=\"icon-glyph\">↙</span>";
   }
 });
 
