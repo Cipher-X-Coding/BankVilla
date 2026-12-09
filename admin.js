@@ -170,11 +170,15 @@ $("#cancel-property").addEventListener("click", () => propertyDialog.close());
 function canvasBlob(canvas, type, quality) {
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("تبدیل تصویر در این مرورگر انجام نشد.")), type, quality));
 }
-async function uploadBlob(blob, type) {
-  const response = await api("/api/admin/upload", { method: "POST", headers: { "Content-Type": type }, body: blob });
-  return response.url;
+async function uploadBlob(blob, type, createOgPreview = false) {
+  const response = await api("/api/admin/upload", {
+    method: "POST",
+    headers: { "Content-Type": type, "X-Create-Og-Preview": createOgPreview ? "true" : "false" },
+    body: blob
+  });
+  return response;
 }
-async function processPhoto(file) {
+async function processPhoto(file, createOgPreview = false) {
   const bitmap = await createImageBitmap(file);
   const max = 1800;
   const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
@@ -183,24 +187,10 @@ async function processPhoto(file) {
   const webpCanvas = document.createElement("canvas");
   webpCanvas.width = width; webpCanvas.height = height;
   webpCanvas.getContext("2d").drawImage(bitmap, 0, 0, width, height);
-  const webp = await canvasBlob(webpCanvas, "image/webp", .78);
-  const imageUrl = await uploadBlob(webp, "image/webp");
-  let cardUrl = "";
-  if (!photos.length) {
-    const cardCanvas = document.createElement("canvas");
-    cardCanvas.width = 1200; cardCanvas.height = 630;
-    const context = cardCanvas.getContext("2d");
-    const scaleCard = Math.max(1200 / bitmap.width, 630 / bitmap.height);
-    const cropWidth = 1200 / scaleCard;
-    const cropHeight = 630 / scaleCard;
-    const sx = (bitmap.width - cropWidth) / 2;
-    const sy = (bitmap.height - cropHeight) / 2;
-    context.drawImage(bitmap, sx, sy, cropWidth, cropHeight, 0, 0, 1200, 630);
-    const jpeg = await canvasBlob(cardCanvas, "image/jpeg", .78);
-    cardUrl = await uploadBlob(jpeg, "image/jpeg");
-  }
+  const sourceBlob = await canvasBlob(webpCanvas, "image/webp", .78);
+  const uploaded = await uploadBlob(sourceBlob, sourceBlob.type || "image/png", createOgPreview);
   bitmap.close?.();
-  return { imageUrl, cardUrl, size: webp.size };
+  return { imageUrl: uploaded.url, cardUrl: uploaded.og_url || "", size: uploaded.bytes };
 }
 $("#photo-input").addEventListener("change", async event => {
   const files = [...event.target.files];
@@ -209,12 +199,12 @@ $("#photo-input").addEventListener("change", async event => {
   try {
     for (let index = 0; index < files.length; index++) {
       status.textContent = `در حال سبک‌سازی و بارگذاری تصویر ${index + 1} از ${files.length}…`;
-      const result = await processPhoto(files[index]);
+      const result = await processPhoto(files[index], photos.length === 0);
       photos.push(result.imageUrl);
       if (result.cardUrl) ogImage = result.cardUrl;
       renderPhotos();
     }
-    status.textContent = "تصویرها آماده‌اند؛ WebP برای صفحه و JPEG برای پیش‌نمایش لینک.";
+    status.textContent = "تصویرها در سرور به WebP تبدیل و ذخیره شدند؛ پیش‌نمایش اشتراک‌گذاری هم آماده است."
   } catch (error) { status.textContent = ""; flash(error.message); }
   finally { event.target.value = ""; }
 });

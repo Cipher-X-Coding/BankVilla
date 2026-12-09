@@ -1,4 +1,11 @@
 @charset "UTF-8";
+@font-face {
+  font-family: "Dana";
+  src: url("/assets/fonts/DanaVF.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
 :root {
   color-scheme: light;
   --ink: #22302a;

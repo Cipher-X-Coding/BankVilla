@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Small, dependency-free SQLite/API server for Bank Villa's single-property app."""
+"""Small SQLite/API server for Bank Villa's single-property app."""
 from __future__ import annotations
 
 import datetime as dt
 import html
+import io
 import json
 import math
 import mimetypes
@@ -13,6 +14,8 @@ import secrets
 import sqlite3
 import threading
 import time
+import warnings
+from PIL import Image, ImageOps, UnidentifiedImageError
 from http import HTTPStatus
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -264,8 +267,8 @@ def validate_property(payload: dict) -> dict:
         if not isinstance(image, str) or not re.fullmatch(r"/assets/(?:images|uploads)/[a-zA-Z0-9._-]+\.(?:webp|jpg|jpeg|png)", image):
             raise ValueError("مسیر یکی از تصاویر مجاز نیست.")
     og_image = payload.get("og_image") or images[0]
-    if not isinstance(og_image, str) or not re.fullmatch(r"/assets/(?:og|uploads)/[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png)", og_image):
-        # If a JPEG social-card upload was not provided, use the first uploaded image.
+    if not isinstance(og_image, str) or not re.fullmatch(r"/assets/(?:og|uploads)/[a-zA-Z0-9._-]+\.(?:webp|jpg|jpeg|png)", og_image):
+        # Keep the Open Graph card compatible with major sharing platforms when available.
         og_image = images[0]
     result["amenities"] = json.dumps(amenities, ensure_ascii=False)
     result["images"] = json.dumps(images, ensure_ascii=False)
@@ -827,8 +830,9 @@ class BankVillaHandler(BaseHTTPRequestHandler):
 
     def _upload(self) -> None:
         content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
-        extension = {"image/webp": ".webp", "image/jpeg": ".jpg", "image/png": ".png"}.get(content_type)
-        if not extension:
+        expected_formats = {"image/webp": "WEBP", "image/jpeg": "JPEG", "image/png": "PNG"}
+        expected_format = expected_formats.get(content_type)
+        if not expected_format:
             self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "فقط تصویر WebP، JPEG یا PNG پذیرفته می‌شود."})
             return
         try:
@@ -836,16 +840,46 @@ class BankVillaHandler(BaseHTTPRequestHandler):
         except OverflowError as exc:
             self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": str(exc)})
             return
-        valid = (extension == ".webp" and len(data) > 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP") or (extension == ".jpg" and data.startswith(b"\xff\xd8\xff")) or (extension == ".png" and data.startswith(b"\x89PNG\r\n\x1a\n"))
-        if not valid:
-            self._json(HTTPStatus.BAD_REQUEST, {"error": "فایل تصویر معتبر نیست."})
+
+        create_og_preview = self.headers.get("X-Create-Og-Preview", "").strip().lower() == "true"
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", Image.DecompressionBombWarning)
+                with Image.open(io.BytesIO(data)) as source:
+                    if source.format != expected_format:
+                        raise ValueError("پسوند و محتوای فایل تصویر با هم مطابقت ندارند.")
+                    if source.width * source.height > 40_000_000:
+                        raise ValueError("ابعاد تصویر بیش از حد بزرگ است.")
+                    source.seek(0)
+                    source.load()
+                    image = ImageOps.exif_transpose(source).copy()
+            has_alpha = "A" in image.getbands() or "transparency" in image.info
+            image = image.convert("RGBA" if has_alpha else "RGB")
+            image.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
+            webp_buffer = io.BytesIO()
+            image.save(webp_buffer, format="WEBP", quality=82, method=6)
+            webp_data = webp_buffer.getvalue()
+            og_data = b""
+            if create_og_preview:
+                preview = ImageOps.fit(image.convert("RGB"), (1200, 630), method=Image.Resampling.LANCZOS)
+                og_buffer = io.BytesIO()
+                preview.save(og_buffer, format="JPEG", quality=84, optimize=True, progressive=True)
+                og_data = og_buffer.getvalue()
+        except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
+            self._json(HTTPStatus.BAD_REQUEST, {"error": f"تصویر قابل‌خواندن نیست یا ابعاد نامعتبر دارد: {exc}"})
             return
+
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        filename = f"{secrets.token_hex(16)}{extension}"
-        target = ROOT / "assets" / "uploads" / filename
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-        self._json(HTTPStatus.CREATED, {"url": f"/assets/uploads/{filename}", "bytes": len(data)})
+        uploads_dir = ROOT / "assets" / "uploads"
+        uploads_dir.mkdir(parents=True, exist_ok=True)
+        filename = f"{secrets.token_hex(16)}.webp"
+        (uploads_dir / filename).write_bytes(webp_data)
+        response = {"url": f"/assets/uploads/{filename}", "bytes": len(webp_data), "format": "image/webp"}
+        if og_data:
+            og_filename = f"{filename[:-5]}-og.jpg"
+            (uploads_dir / og_filename).write_bytes(og_data)
+            response["og_url"] = f"/assets/uploads/{og_filename}"
+        self._json(HTTPStatus.CREATED, response)
 
 
 def main() -> None:
