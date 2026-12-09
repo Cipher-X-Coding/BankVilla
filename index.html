@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <meta name="description" content="صفحه‌ی اختصاصی ملک؛ تصاویر، مشخصات و امکان رزرو بازدید." />
+    <title>کاجا — صفحه‌ی اختصاصی ملک</title>
+    <link rel="stylesheet" href="/styles.css?v=11" />
+    <script src="/app.js?v=10" defer></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <a class="brand" href="#overview" aria-label="بازگشت به بالای صفحه‌ی ملک">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 42" fill="none"><path d="M20 2 7 19h8L5 31h12v9h6v-9h12L25 19h8L20 2Z" fill="currentColor"/><path d="M20 3v36" stroke="#f5f3ee" stroke-width="1.4" opacity=".68"/></svg></span>
+        <span class="brand-copy"><b>کاجا</b><small>صفحه‌ی اختصاصی ملک</small></span>
+      </a>
+      <span class="app-header-note"><i></i> معرفی مستقیم، بی‌واسطه</span>
+      <button class="share-control" id="share-property" type="button" aria-label="اشتراک‌گذاری لینک این ویلا"><span class="share-icon">↗</span><span>فرستادن لینک</span></button>
+    </header>
+    <main id="app-root" class="app-root" aria-live="polite"></main>
+    <nav class="app-dock" aria-label="دسترسی سریع">
+      <a href="#overview"><span class="dock-icon">⌂</span><span>معرفی ویلا</span></a>
+      <a href="#features"><span class="dock-icon">✳</span><span>امکانات</span></a>
+      <button type="button" data-book-current><span class="dock-icon">↗</span><span>رزرو بازدید</span></button>
+    </nav>
+    <dialog class="booking-dialog" id="booking-dialog" aria-labelledby="booking-title">
+      <button class="dialog-close" type="button" aria-label="بستن">×</button>
+      <div class="booking-intro"><span class="booking-kicker"><i></i> قدم بعدی با شماست</span><h2 id="booking-title">برای دیدنِ <em>این ویلا</em></h2><p id="booking-property-name"></p></div>
+      <div class="booking-type" role="group" aria-label="نوع قرار">
+        <button type="button" class="type-option selected" data-appointment="visit"><span class="type-icon">⌂</span><span><b>بازدید حضوری</b><small>خانه را از نزدیک ببینید</small></span><span class="type-check">✓</span></button>
+        <button type="button" class="type-option" data-appointment="consult"><span class="type-icon">↗</span><span><b>مشاوره‌ی تلفنی</b><small>اول کمی با هم حرف بزنیم</small></span><span class="type-check">✓</span></button>
+      </div>
+      <form id="booking-form">
+        <div class="booking-fields">
+          <label>نام و نام خانوادگی<input name="name" autocomplete="name" placeholder="نام شما" required minlength="2" /></label>
+          <label>شماره‌ی موبایل<input name="phone" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲ ۱۲۳ ۴۵۶۷" required pattern="[0-9۰-۹٠-٩+\s()-]{10,16}" /></label>
+          <label>روز دلخواه<input name="date" type="date" id="booking-date" required /></label>
+          <fieldset class="time-field"><legend>ساعت مناسب شما</legend><div class="time-options"><span class="slot-state">در حال بررسی ساعت‌های آزاد…</span></div></fieldset>
+        </div>
+        <button class="booking-submit" type="submit">ثبت درخواست <span>↙</span></button>
+        <p class="privacy-note">شماره‌ی شما فقط برای هماهنگی این درخواست استفاده می‌شود؛ مشاور پس از بررسی با شما تماس می‌گیرد.</p>
+      </form>
+      <div class="booking-success" id="booking-success" hidden><span class="success-mark">✓</span><h3>درخواست بازدید ثبت شد.</h3><p>زمان انتخابی برای شما نگه داشته شد. هماهنگی نهایی پس از بررسی درخواست انجام می‌شود.</p><button type="button" class="success-close">متوجه شدم</button></div>
+    </dialog>
+    <dialog class="gallery-dialog" id="gallery-dialog" aria-label="تصاویر ویلا">
+      <button class="gallery-close" type="button" aria-label="بستن تصاویر">×</button>
+      <button class="gallery-arrow previous" type="button" aria-label="تصویر قبلی">‹</button>
+      <img id="gallery-full-image" src="/assets/images/villa-forest.jpg" alt="تصویر بزرگ ویلا" />
+      <button class="gallery-arrow next" type="button" aria-label="تصویر بعدی">›</button>
+      <span id="gallery-counter" class="gallery-counter"></span>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f3ee" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>مدیریت کاجا</title>
+  <link rel="stylesheet" href="/admin.css?v=5" />
+  <script src="/admin.js?v=8" defer></script>
+</head>
+<body>
+  <header class="admin-header">
+    <a class="admin-brand" href="/" aria-label="دیدن صفحه‌ی ملک"><span class="pine-mark">♧</span><span><b>کاجا</b><small>پنل مدیریت ملک‌ها</small></span></a>
+    <div class="admin-header-actions"><a href="/villa/forest-house" target="_blank" rel="noopener">نمایش صفحه‌ی ملک ↗</a><button id="logout-button" class="quiet-button" type="button" hidden>خروج</button></div>
+  </header>
+  <main class="admin-main">
+    <section id="login-panel" class="login-panel" hidden>
+      <div class="admin-eyebrow"><span></span> دسترسی همکاران کاجا</div>
+      <h1>سلام، خوش برگشتید.</h1>
+      <p>برای مدیریت ملک‌ها و درخواست‌های بازدید وارد شوید.</p>
+      <form id="login-form"><label>گذرواژه‌ی مدیریت<input name="password" type="password" autocomplete="current-password" required autofocus /></label><button class="admin-primary" type="submit">ورود به پنل <span>↙</span></button><p class="form-error" id="login-error" role="alert"></p></form>
+      <small class="security-note">این پنل فقط برای کاربران مجاز است. گذرواژه از تنظیمات امن سرور خوانده می‌شود.</small>
+    </section>
+    <section id="admin-app" hidden>
+      <div class="admin-welcome"><div><div class="admin-eyebrow"><span></span> فضای کاری کاجا</div><h1>مدیریت، <em>بی‌دردسر.</em></h1><p>ملک را به‌روز کنید، لینک اختصاصی بسازید و قرارهای بازدید را پیگیری کنید.</p></div><button class="admin-primary add-property" id="add-property" type="button">افزودن ملک <span>＋</span></button></div>
+      <div class="admin-tabs" role="tablist"><button class="admin-tab active" data-view="properties" role="tab" aria-selected="true">ملک‌ها <span id="property-tab-count">۰</span></button><button class="admin-tab" data-view="bookings" role="tab" aria-selected="false">درخواست‌های بازدید <span id="new-booking-count">۰</span></button><button class="admin-tab" data-view="availability" role="tab" aria-selected="false">زمان‌های آزاد</button></div>
+      <section id="properties-view" class="admin-view"><div class="view-heading"><div><h2>ملک‌های شما</h2><p>هر ملک یک صفحه و لینک اختصاصی دارد.</p></div></div><div id="property-list" class="property-list"><div class="admin-loading">در حال خواندن اطلاعات…</div></div></section>
+      <section id="bookings-view" class="admin-view" hidden><div class="view-heading"><div><h2>درخواست‌های بازدید</h2><p>زمان‌های تأییدشده دیگر برای رزرو نمایش داده نمی‌شوند.</p></div><button class="quiet-button refresh-bookings" type="button">به‌روزرسانی ↻</button></div><div id="bookings-list" class="bookings-list"><div class="admin-loading">در حال خواندن درخواست‌ها…</div></div></section>
+      <section id="availability-view" class="admin-view" hidden><div class="view-heading"><div><h2>زمان‌های قابل رزرو</h2><p>فقط ساعت‌هایی که اینجا اضافه می‌کنید به مشتری نشان داده می‌شوند.</p></div></div><div class="availability-panel"><label>ملک<select id="availability-property"></select></label><label>روز بازدید<input type="date" id="availability-date" /></label><label>ساعت<select id="availability-time"><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option></select></label><button class="admin-primary" id="add-slot" type="button">افزودن ساعت <span>＋</span></button></div><div id="slot-list" class="slot-list"><div class="admin-loading">روز و ملک را انتخاب کنید.</div></div></section>
+    </section>
+  </main>
+  <dialog id="property-dialog" class="property-dialog">
+    <button id="close-property-dialog" class="dialog-close" type="button" aria-label="بستن">×</button>
+    <div class="dialog-heading"><span class="admin-eyebrow"><span></span> اطلاعات صفحه‌ی اختصاصی</span><h2 id="property-form-title">افزودن ملک تازه</h2><p>با ذخیره‌ی ملک، لینک اختصاصی آن آماده‌ی اشتراک‌گذاری می‌شود.</p></div>
+    <form id="property-form"><input type="hidden" name="id" /><input type="hidden" name="latitude" /><input type="hidden" name="longitude" /><div class="form-grid">
+      <label class="span-2">عنوان ملک<input name="title" maxlength="140" required placeholder="مثلاً ویلای جنگلی رامسر" /></label>
+      <label>شناسه‌ی لینک<input name="slug" required pattern="[a-z0-9][a-z0-9-]{2,62}" placeholder="ramsar-forest-villa" /><small>حروف انگلیسی و خط تیره؛ پس از انتشار ثابت نگه دارید.</small></label>
+      <label>نوع ملک<select name="type"><option value="villa">ویلا</option><option value="land">زمین</option></select></label>
+      <label>شهر<input name="city" required maxlength="80" /></label><label>استان<input name="province" maxlength="80" value="مازندران" /></label>
+      <label>نوع/سبک<input name="kind" maxlength="80" placeholder="ویلای دوبلکس" required /></label><label>برچسب کوتاه<input name="tag" maxlength="80" placeholder="منتخب کاجا" /></label>
+      <label>قیمت<input name="price" maxlength="80" placeholder="تماس بگیرید" /></label><label>توضیح قیمت<input name="price_note" maxlength="80" placeholder="تومان · قیمت کل" /></label>
+      <label>زیربنا (مترمربع)<input name="area" maxlength="30" /></label><label>مساحت زمین (مترمربع)<input name="land" maxlength="30" /></label>
+      <label>اتاق خواب<input name="rooms" maxlength="20" /></label><label>سرویس بهداشتی<input name="baths" maxlength="20" /></label>
+      <label>سال ساخت<input name="year" maxlength="20" /></label><label>نشانی کلی<input name="address" maxlength="250" placeholder="رامسر، مازندران" /></label>
+      <label class="span-2">لینک Google Maps<input name="google_maps_url" type="url" maxlength="500" placeholder="https://maps.app.goo.gl/..." inputmode="url" /><small>از گزینه‌ی اشتراک‌گذاری Google Maps، لینک را کپی و اینجا وارد کنید.</small></label>
+      <label class="span-2">لینک نشان<input name="neshan_url" type="url" maxlength="500" placeholder="https://neshan.org/maps/..." inputmode="url" /><small>لینک اشتراک‌گذاری موقعیت در نشان را اینجا وارد کنید.</small></label>
+      <label class="span-2"><small>هر لینک در صفحه‌ی عمومی ملک نمایش داده می‌شود و روی موبایل می‌تواند برنامه‌ی نصب‌شده را باز کند.</small></label>
+      <label class="span-2">توضیحات<textarea name="description" rows="4" maxlength="4000"></textarea></label>
+      <label class="span-2">امکانات <small>هر مورد را در یک خط بنویسید.</small><textarea name="amenities" rows="3" placeholder="سند تک‌برگ&#10;چشم‌انداز جنگل&#10;پارکینگ"></textarea></label>
+      <label class="span-2">یادداشت درباره‌ی موقعیت<input name="note" maxlength="500" placeholder="موقعیت دقیق پس از هماهنگی بازدید ارسال می‌شود." /></label>
+      <label class="span-2 upload-label">تصاویر ملک <small>۱ تا ۱۲ عکس؛ خودکار سبک‌سازی و WebP می‌شوند. تصویر اول کاور خواهد بود.</small><input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple /><span class="upload-status" id="upload-status"></span></label>
+      <div class="span-2 uploaded-images" id="uploaded-images"></div><label class="active-toggle span-2"><input type="checkbox" name="active" checked /> صفحه‌ی ملک منتشر باشد</label>
+    </div><div class="form-actions"><button class="quiet-button" id="cancel-property" type="button">انصراف</button><button class="admin-primary" type="submit">ذخیره‌ی ملک <span>↙</span></button></div><p class="form-error" id="property-error" role="alert"></p></form>
+  </dialog>
+  <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
