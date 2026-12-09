@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small, dependency-free SQLite/API server for Kaja's single-property app."""
+"""Small, dependency-free SQLite/API server for Bank Villa's single-property app."""
 from __future__ import annotations
 
 import datetime as dt
@@ -35,7 +35,7 @@ BOOKING_LOCK = threading.Lock()
 
 SEED_PROPERTIES = [
     {
-        "slug": "forest-house", "title": "خانه‌ی جنگل‌نشین", "city": "رامسر", "province": "مازندران", "kind": "ویلای دوبلکس", "tag": "منتخب کاجا",
+        "slug": "forest-house", "title": "خانه‌ی جنگل‌نشین", "city": "رامسر", "province": "مازندران", "kind": "ویلای دوبلکس", "tag": "منتخب بانک ویلا",
         "price": "۱۸٫۶ میلیارد", "price_note": "تومان · قیمت کل", "area": "۳۲۰", "land": "۶۰۰", "rooms": "۳", "baths": "۲", "year": "۱۴۰۲",
         "description": "ویلایی آرام در دل شیب سبز رامسر؛ با پنجره‌هایی رو به درخت‌ها و فضای باز برای روزهایی که قرار نیست جایی بروید. معماری ساده و نور فراوان، خانه را برای زندگی چهارفصل آماده کرده است.",
         "amenities": ["سند تک‌برگ", "استخر روباز", "چشم‌انداز جنگل", "پارکینگ", "آب و برق و گاز"], "address": "رامسر، مازندران", "note": "موقعیت دقیق پس از هماهنگی بازدید ارسال می‌شود.", "type": "villa", "cover": "villa-forest.webp", "photos": ["villa-forest.webp", "villa-pool.webp", "villa-wide.webp"]
@@ -97,7 +97,7 @@ def init_db(path: Path | str = DB_PATH) -> None:
                 city TEXT NOT NULL,
                 province TEXT NOT NULL DEFAULT '',
                 kind TEXT NOT NULL DEFAULT '',
-                tag TEXT NOT NULL DEFAULT 'معرفی کاجا',
+                tag TEXT NOT NULL DEFAULT 'معرفی بانک ویلا',
                 price TEXT NOT NULL DEFAULT 'تماس بگیرید',
                 price_note TEXT NOT NULL DEFAULT '',
                 area TEXT NOT NULL DEFAULT '',
@@ -148,6 +148,8 @@ def init_db(path: Path | str = DB_PATH) -> None:
         for column in ("latitude", "longitude", "google_maps_url", "neshan_url"):
             if column not in existing_columns:
                 conn.execute(f"ALTER TABLE properties ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
+        conn.execute("UPDATE properties SET tag='منتخب بانک ویلا' WHERE tag='منتخب کاجا'")
+        conn.execute("UPDATE properties SET tag='معرفی بانک ویلا' WHERE tag='معرفی کاجا'")
         count = conn.execute("SELECT COUNT(*) FROM properties").fetchone()[0]
         if count == 0:
             now = dt.date.today()
@@ -316,8 +318,8 @@ def create_booking(payload: dict, path: Path | str | None = None) -> dict:
         return {"id": cursor.lastrowid, "property": prop["title"], "status": "new"}
 
 
-class KajaHandler(BaseHTTPRequestHandler):
-    server_version = "KajaApp/1.0"
+class BankVillaHandler(BaseHTTPRequestHandler):
+    server_version = "BankVilla/1.0"
     sys_version = ""
 
     def log_message(self, fmt: str, *args) -> None:
@@ -427,7 +429,7 @@ class KajaHandler(BaseHTTPRequestHandler):
 
     def _public_html(self, prop: sqlite3.Row) -> None:
         source = (ROOT / "index.html").read_text(encoding="utf-8")
-        title = f"{prop['title']} در {prop['city']} — کاجا"
+        title = f"{prop['title']} در {prop['city']} — بانک ویلا"
         description = f"عکس‌ها، مشخصات و درخواست بازدید از {prop['title']} در {prop['city']}، {prop['province']}."
         scheme = self.headers.get("X-Forwarded-Proto", "http").split(",", 1)[0].strip()
         if scheme not in ("http", "https"):
@@ -453,7 +455,7 @@ class KajaHandler(BaseHTTPRequestHandler):
             f'<meta property="og:image" content="{html.escape(social_image, quote=True)}">'
             f'<meta property="og:image:type" content="{social_type}">'
             f'<meta property="og:image:alt" content="{image_alt}">'
-            f'<meta property="og:site_name" content="کاجا">'
+            f'<meta property="og:site_name" content="بانک ویلا">'
             f'<meta property="og:url" content="{html.escape(canonical, quote=True)}">'
             f'<meta name="twitter:card" content="summary_large_image">'
             f'<meta name="twitter:title" content="{html.escape(title, quote=True)}">'
@@ -855,8 +857,8 @@ def main() -> None:
         print("WARNING: Admin panel disabled. Set ADMIN_PASSWORD in the server environment.")
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "4175"))
-    server = ThreadingHTTPServer((host, port), KajaHandler)
-    print(f"Kaja app listening on http://{host}:{port}")
+    server = ThreadingHTTPServer((host, port), BankVillaHandler)
+    print(f"Bank Villa app listening on http://{host}:{port}")
     server.serve_forever()
 
 

@@ -118,8 +118,8 @@ async function requestJSON(url, options = {}) {
 }
 
 function renderError(message) {
-  appRoot.innerHTML = `<section class="load-error"><span class="error-mark">!</span><h1>این ملک در دسترس نیست.</h1><p>${escapeHTML(message)}</p><a href="/villa/forest-house">بازگشت به صفحه‌ی نمونه‌ی کاجا <span>↙</span></a></section>`;
-  document.title = "ملک پیدا نشد — کاجا";
+  appRoot.innerHTML = `<section class="load-error"><span class="error-mark">!</span><h1>این ملک در دسترس نیست.</h1><p>${escapeHTML(message)}</p><a href="/villa/forest-house">بازگشت به صفحه‌ی نمونه‌ی بانک ویلا <span>↙</span></a></section>`;
+  document.title = "ملک پیدا نشد — بانک ویلا";
 }
 
 function revealPropertyContent() {
@@ -146,8 +146,8 @@ function revealPropertyContent() {
 
 function renderProperty(property) {
   activeProperty = property;
-  document.title = `${property.title} در ${property.city} — کاجا`;
-  $("meta[name=description]").content = `${property.title} در ${property.city}؛ عکس‌ها، جزئیات ملک و امکان درخواست بازدید از کاجا.`;
+  document.title = `${property.title} در ${property.city} — بانک ویلا`;
+  $("meta[name=description]").content = `${property.title} در ${property.city}؛ عکس‌ها، جزئیات ملک و امکان درخواست بازدید از بانک ویلا.`;
   $("#booking-property-name").textContent = `${property.title} · ${property.city}، ${property.province}`;
   const isLand = property.type === "land";
   const facts = isLand
@@ -176,7 +176,7 @@ function renderProperty(property) {
   const mapActions = mapLinks ? `<div class="map-links" aria-label="مشاهده‌ی موقعیت روی نقشه">${mapLinks}</div>` : "";
 
   appRoot.innerHTML = `<article class="property-app" id="overview">
-    <div class="property-topline"><span class="topline-left"><i></i> معرفی اختصاصی کاجا</span><span class="listing-id">${escapeHTML(property.slug)}</span></div>
+    <div class="property-topline"><span class="topline-left"><i></i> معرفی اختصاصی بانک ویلا</span><span class="listing-id">${escapeHTML(property.slug)}</span></div>
     <section class="property-gallery" aria-label="تصاویر ملک">${gallery}<span class="gallery-total">${images.length} عکس <b>↗</b></span><span class="gallery-caption">${escapeHTML(property.city)} · ${escapeHTML(property.province)}</span></section>
     <section class="property-intro"><div class="intro-copy"><div class="property-kicker"><span>${escapeHTML(property.tag)}</span><i></i><span>${escapeHTML(property.kind)}</span></div><h1>${escapeHTML(property.title)}</h1><p class="location-line"><span>⌖</span>${escapeHTML(property.city)}، ${escapeHTML(property.province)}</p></div><div class="price-block"><span>قیمت پیشنهادی</span><strong>${escapeHTML(property.price)}</strong><small>${escapeHTML(property.price_note)}</small></div></section>
     <div class="property-content"><div class="property-main-column">
@@ -244,7 +244,7 @@ async function copyLink() {
 }
 async function shareProperty() {
   try {
-    if (navigator.share) await navigator.share({ title: `${activeProperty.title} — کاجا`, text: `مشاهده‌ی عکس‌ها و جزئیات ${activeProperty.title}`, url: getLink() });
+    if (navigator.share) await navigator.share({ title: `${activeProperty.title} — بانک ویلا`, text: `مشاهده‌ی عکس‌ها و جزئیات ${activeProperty.title}`, url: getLink() });
     else await copyLink();
   } catch (error) { if (error.name !== "AbortError") showToast("امکان اشتراک‌گذاری باز نشد؛ لینک را کپی کنید."); }
 }
