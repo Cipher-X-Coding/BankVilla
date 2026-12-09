@@ -23,6 +23,25 @@ cd BankVilla
 
 اسکریپت در اولین اجرا فایل خصوصی `.env` را با رمز تصادفی و قوی مدیر می‌سازد، image را می‌سازد و سرویس‌ها را اجرا می‌کند. image پایه‌ی Python از رجیستری عمومی Amazon ECR دریافت می‌شود تا ساخت برنامه به Docker Hub وابسته نباشد. **رمز چاپ‌شده را همان موقع در جای امن ذخیره کنید**؛ فایل `.env` را عمومی نکنید یا در Git قرار ندهید. برای ورود، IP عمومی VPS را در نشانی‌های بالا جایگزین `IP-SERVER` کنید. اگر بسته‌ی `docker-compose-v2` در توزیع شما موجود نیست، Docker Engine و افزونه‌ی Docker Compose را از مخزن رسمی Docker برای همان توزیع نصب کنید.
 
+#### اگر رجیستری‌های Docker در سرور در دسترس نیستند
+
+اگر build با `403 Forbidden` یا timeout هنگام دریافت image متوقف شد، می‌توانید بدون image و بدون Docker، نسخه‌ی systemd را نصب کنید. این روش به Python 3 سیستم نیاز دارد و اگر نسخه‌ی Compose قبلی اجرا شده باشد آن را متوقف می‌کند؛ داده‌ها و رمز موجود را نگه می‌دارد و volumeهای Docker را در صورت وجود به مسیرهای محلی منتقل می‌کند:
+
+```bash
+sudo apt install -y python3
+git pull --ff-only
+sudo ./install-native.sh
+```
+
+بعد از نصب، نشانی سایت و پنل همان `http://IP-SERVER/` و `http://IP-SERVER/admin` است. وضعیت و گزارش‌ها:
+
+```bash
+sudo systemctl status bankvilla --no-pager
+sudo journalctl -u bankvilla -f
+```
+
+این روش فایل‌های پایدار را در `/opt/bankvilla/data` و `/opt/bankvilla/assets/uploads` نگه می‌دارد.
+
 ### افزودن دامنه و HTTPS در آینده
 
 این پیکربندی ساده با IP فقط HTTP ارائه می‌دهد. برای HTTPS خودکار باید دامنه‌ای به دست آورید، DNS آن را به IP سرور هدایت کنید و یک reverse proxy مثل Caddy را برای دامنه پیکربندی کنید؛ بازکردن 443 به‌تنهایی بدون دامنه TLS معتبر ایجاد نمی‌کند.
