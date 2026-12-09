@@ -1,11 +1,13 @@
 import datetime as dt
 import http.client
 from concurrent.futures import ThreadPoolExecutor
+import io
 import json
 import tempfile
 import threading
 import unittest
 from pathlib import Path
+from PIL import Image
 import server
 
 
@@ -42,9 +44,12 @@ class ServerTests(unittest.TestCase):
 
     def request(self, method, path, payload=None, headers=None):
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
-        body = json.dumps(payload).encode() if payload is not None else None
+        if isinstance(payload, (bytes, bytearray)):
+            body = bytes(payload)
+        else:
+            body = json.dumps(payload).encode() if payload is not None else None
         request_headers = dict(headers or {})
-        if payload is not None:
+        if payload is not None and not isinstance(payload, (bytes, bytearray)):
             request_headers.setdefault("Content-Type", "application/json")
             request_headers.setdefault("Origin", f"http://127.0.0.1:{self.port}")
         connection.request(method, path, body=body, headers=request_headers)
@@ -130,6 +135,38 @@ class ServerTests(unittest.TestCase):
         status, _, body = self.request("GET", "/api/admin/properties", headers={"Cookie": cookie})
         self.assertEqual(status, 200)
         self.assertEqual(len(json.loads(body)["properties"]), 6)
+
+    def test_admin_upload_is_reencoded_to_webp_with_jpeg_social_card(self):
+        login = self.request("POST", "/api/admin/login", {"password": "unit-test-password"})
+        cookie = login[1].get("Set-Cookie").split(";", 1)[0]
+        image_buffer = io.BytesIO()
+        Image.new("RGB", (2400, 1200), (30, 120, 210)).save(image_buffer, format="PNG")
+        headers = {
+            "Cookie": cookie,
+            "Origin": f"http://127.0.0.1:{self.port}",
+            "Content-Type": "image/png",
+            "X-Create-Og-Preview": "true",
+        }
+        previous_root, previous_data_dir = server.ROOT, server.DATA_DIR
+        server.ROOT = Path(self.temp.name)
+        server.DATA_DIR = server.ROOT / "data"
+        try:
+            status, _, body = self.request("POST", "/api/admin/upload", image_buffer.getvalue(), headers)
+            self.assertEqual(status, 201)
+            response = json.loads(body)
+            self.assertEqual(response["format"], "image/webp")
+            self.assertTrue(response["url"].endswith(".webp"))
+            self.assertTrue(response["og_url"].endswith("-og.jpg"))
+            webp_path = server.ROOT / response["url"].lstrip("/")
+            og_path = server.ROOT / response["og_url"].lstrip("/")
+            with Image.open(webp_path) as uploaded:
+                self.assertEqual(uploaded.format, "WEBP")
+                self.assertEqual(uploaded.size, (1800, 900))
+            with Image.open(og_path) as social_card:
+                self.assertEqual(social_card.format, "JPEG")
+                self.assertEqual(social_card.size, (1200, 630))
+        finally:
+            server.ROOT, server.DATA_DIR = previous_root, previous_data_dir
 
     def test_admin_can_publish_property_and_open_availability(self):
         login = self.request("POST", "/api/admin/login", {"password": "unit-test-password"})

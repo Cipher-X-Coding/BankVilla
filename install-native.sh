@@ -17,6 +17,10 @@ if ! /usr/bin/python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= 
   echo "Python 3.10 or newer is required by this application." >&2
   exit 1
 fi
+if ! /usr/bin/python3 -c 'import PIL' >/dev/null 2>&1; then
+  apt-get update
+  apt-get install -y python3-pil
+fi
 if ! command -v systemctl >/dev/null 2>&1; then
   echo "This installer requires a systemd-based Debian/Ubuntu VPS." >&2
   exit 1
