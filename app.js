@@ -68,7 +68,8 @@ function renderJalaliCalendar() {
   $("#calendar-next").disabled = utcDateToISO(nextMonthStart) > maxBookingDate;
   const todayISO = localDateString(new Date());
   const days = [];
-  for (let index = 0; index < 42; index++) {
+  const cellCount = Math.ceil((offset + jalaliMonthLength(start)) / 7) * 7;
+  for (let index = 0; index < cellCount; index++) {
     const date = addUTCDays(start, index - offset);
     const iso = utcDateToISO(date);
     const parts = getJalaliParts(date);
