@@ -180,6 +180,36 @@ img { display: block; max-width: 100%; object-fit: cover; }
 .booking-fields input { width: 100%; min-width: 0; min-height: 47px; padding: 10px 13px; border: 1px solid #dedfd6; border-radius: 9px; background: var(--white); color: var(--ink); font-size: 13px; direction: rtl; transition: border-color .2s, box-shadow .2s, background .2s; }
 .booking-fields input:focus { border-color: #73907c; background: white; box-shadow: 0 0 0 4px #73907c18; outline: 0; }
 .booking-fields input::placeholder { color: #a1a59c; }
+.booking-fields input[type="tel"] { direction: ltr; text-align: left; }
+.date-picker-field { position: relative; grid-column: 1 / 3; display: grid; gap: 7px; color: #69736a; font-size: 11px; }
+.field-label { color: #69736a; }
+.date-picker-trigger { width: 100%; min-height: 50px; padding: 0 13px; display: flex; align-items: center; gap: 11px; border: 1px solid #dedfd6; border-radius: 10px; background: var(--white); color: var(--ink); text-align: right; cursor: pointer; transition: border-color .2s, box-shadow .2s, background .2s, transform .2s; }
+.date-picker-trigger:hover, .date-picker-trigger[aria-expanded="true"] { border-color: #829a84; background: #fff; box-shadow: 0 0 0 4px #73907c12; }
+.date-picker-trigger:active { transform: scale(.995); }
+.calendar-symbol { width: 29px; height: 29px; display: grid; place-items: center; flex: none; border-radius: 9px; background: #e9eee7; color: var(--forest); font-size: 18px; }
+#booking-date-label { flex: 1; font-size: 12px; font-weight: 600; }
+.date-picker-chevron { color: var(--clay); font-size: 19px; transition: transform .2s; }
+.date-picker-trigger[aria-expanded="true"] .date-picker-chevron { transform: rotate(180deg); }
+.jalali-picker { margin-top: 2px; padding: 14px; border: 1px solid #e4e5dc; border-radius: 14px; background: #fffefa; box-shadow: 0 14px 34px #20382b16; color: var(--ink); animation: calendar-reveal .24s var(--ease-soft) both; }
+.calendar-heading { display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; gap: 10px; margin-bottom: 12px; text-align: center; }
+.calendar-heading > div { display: grid; gap: 1px; }
+.calendar-eyebrow { color: #869085; font-size: 9px; }
+.calendar-heading strong { font-size: 15px; font-weight: 700; }
+.calendar-nav { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid #e4e6dd; border-radius: 10px; background: #f7f7f1; color: var(--forest); font-size: 24px; line-height: 1; cursor: pointer; transition: background .2s, border-color .2s, transform .2s; }
+.calendar-nav:hover:not(:disabled) { border-color: #a7b5a5; background: #edf2eb; transform: translateY(-1px); }
+.calendar-nav:disabled { opacity: .35; cursor: not-allowed; }
+.calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.calendar-weekdays { margin-bottom: 5px; }
+.calendar-weekdays span { min-height: 27px; display: grid; place-items: center; color: #899186; font-size: 10px; }
+.calendar-day { min-width: 0; aspect-ratio: 1; padding: 0; display: grid; place-items: center; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #3c4940; font-size: 12px; cursor: pointer; animation: calendar-day-in .2s var(--ease-soft) both; transition: background .16s, color .16s, border-color .16s, transform .16s; }
+.calendar-day:hover:not(:disabled) { border-color: #cad6c8; background: #edf2eb; transform: scale(1.05); }
+.calendar-day.outside-month { color: #c2c6bd; }
+.calendar-day.today:not(.selected) { border-color: #d5a286; color: #965f48; }
+.calendar-day.selected { background: var(--forest); color: white; box-shadow: 0 3px 9px #17372e24; animation: date-selected .25s var(--ease-soft) both; }
+.calendar-day:disabled { cursor: not-allowed; opacity: .32; }
+.calendar-footer { min-height: 36px; margin-top: 9px; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid #eeeee7; }
+.calendar-hint { color: #8b9389; font-size: 9px; }
+.calendar-selection { color: var(--forest); font-size: 10px; font-weight: 600; }
 .time-field { min-width: 0; grid-column: 1 / 3; border: 0; padding: 0; margin: 0; }
 .time-field legend { margin-bottom: 7px; color: #69736a; font-size: 11px; }
 .time-options { min-height: 42px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -244,6 +274,9 @@ img { display: block; max-width: 100%; object-fit: cover; }
 @keyframes slot-in { from { opacity: 0; transform: translateY(7px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes success-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes success-pop { 0% { opacity: 0; transform: scale(.5); } 72% { transform: scale(1.1); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes calendar-reveal { from { opacity: 0; transform: translateY(-7px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes calendar-day-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes date-selected { 0% { transform: scale(.82); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
 
 @media (min-width: 1500px) { .property-app { max-width: 1240px; } .property-content { grid-template-columns: minmax(0, 1fr) 340px; gap: 72px; } }
 @media (max-width: 900px) { :root { --gutter: 5vw; } .property-content { grid-template-columns: minmax(0, 1fr) 275px; gap: 28px; } .booking-card { padding: 23px 19px; top: 92px; } .property-gallery { height: clamp(340px, 50vw, 500px); } .fact { padding: 0 9px; } }
@@ -339,6 +372,12 @@ img { display: block; max-width: 100%; object-fit: cover; }
   .booking-fields { gap: 11px; }
   .booking-fields > label, .time-field legend { font-size: 10px; }
   .booking-fields input { min-height: 45px; padding: 9px; font-size: 12px; }
+  .date-picker-trigger { min-height: 47px; padding: 0 10px; }
+  .jalali-picker { padding: 10px; border-radius: 12px; }
+  .calendar-heading { grid-template-columns: 34px 1fr 34px; gap: 6px; }
+  .calendar-nav { width: 34px; height: 34px; }
+  .calendar-weekdays, .calendar-grid { gap: 2px; }
+  .calendar-day { border-radius: 7px; font-size: 11px; }
   .time-field { grid-column: 1 / 3; }
   .time-option { min-height: 42px; min-width: 62px; padding: 0 11px; font-size: 11px; }
   .privacy-note { font-size: 9px; }

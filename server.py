@@ -192,6 +192,14 @@ def normalize_digits(value: str) -> str:
     return value.translate(translation)
 
 
+def normalize_phone(value: str) -> str:
+    phone = normalize_digits(str(value).strip())
+    phone = re.sub(r"[\s()-]", "", phone)
+    if not re.fullmatch(r"(?:09\d{9}|\+989\d{9})", phone):
+        raise ValueError("شماره را به شکل 09123456789 یا ‎+989123456789 وارد کنید.")
+    return phone
+
+
 def validate_property(payload: dict) -> dict:
     allowed = set(PROPERTY_COLUMNS) - {"id", "images", "og_image", "amenities", "active"}
     result: dict = {}
@@ -270,8 +278,7 @@ def create_booking(payload: dict, path: Path | str | None = None) -> dict:
         path = DB_PATH
     slug = str(payload.get("slug", ""))
     name = re.sub(r"\s+", " ", str(payload.get("name", "")).strip())
-    phone = normalize_digits(str(payload.get("phone", "")))
-    phone = re.sub(r"[^0-9+]", "", phone)
+    phone = normalize_phone(str(payload.get("phone", "")))
     visit_date = str(payload.get("date", ""))
     visit_time = str(payload.get("time", ""))
     appointment_type = str(payload.get("appointment", "visit"))
@@ -279,8 +286,6 @@ def create_booking(payload: dict, path: Path | str | None = None) -> dict:
         raise ValueError("شناسه‌ی ملک معتبر نیست.")
     if not 2 <= len(name) <= 100:
         raise ValueError("نام و نام خانوادگی را کامل وارد کنید.")
-    if len(re.sub(r"\D", "", phone)) < 10 or len(re.sub(r"\D", "", phone)) > 15 or phone.count("+") > 1 or ("+" in phone and not phone.startswith("+")):
-        raise ValueError("شماره‌ی موبایل معتبر نیست.")
     try:
         requested_day = dt.date.fromisoformat(visit_date)
     except ValueError as exc:

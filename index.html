@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#f5f3ee" />
     <meta name="description" content="صفحه‌ی اختصاصی ملک؛ تصاویر، مشخصات و امکان رزرو بازدید." />
     <title>کاجا — صفحه‌ی اختصاصی ملک</title>
-    <link rel="stylesheet" href="/styles.css?v=11" />
-    <script src="/app.js?v=10" defer></script>
+    <link rel="stylesheet" href="/styles.css?v=13" />
+    <script src="/app.js?v=12" defer></script>
   </head>
   <body>
     <header class="app-header">
@@ -34,8 +34,18 @@
       <form id="booking-form">
         <div class="booking-fields">
           <label>نام و نام خانوادگی<input name="name" autocomplete="name" placeholder="نام شما" required minlength="2" /></label>
-          <label>شماره‌ی موبایل<input name="phone" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲ ۱۲۳ ۴۵۶۷" required pattern="[0-9۰-۹٠-٩+\s()-]{10,16}" /></label>
-          <label>روز دلخواه<input name="date" type="date" id="booking-date" required /></label>
+          <label>شماره‌ی موبایل<input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="09123456789 / +989123456789" title="09123456789 یا +989123456789؛ ارقام فارسی و انگلیسی پذیرفته می‌شوند." required pattern="[0-9۰-۹٠-٩+\s()-]{10,16}" /></label>
+          <div class="date-picker-field">
+            <span class="field-label">روز دلخواه</span>
+            <input name="date" type="hidden" id="booking-date" />
+            <button class="date-picker-trigger" id="booking-date-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="jalali-picker"><span class="calendar-symbol" aria-hidden="true">▦</span><span id="booking-date-label">انتخاب تاریخ شمسی</span><span class="date-picker-chevron" aria-hidden="true">⌄</span></button>
+            <div class="jalali-picker" id="jalali-picker" role="dialog" aria-label="انتخاب تاریخ شمسی" hidden>
+              <div class="calendar-heading"><button class="calendar-nav" id="calendar-prev" type="button" aria-label="ماه قبل">‹</button><div><span class="calendar-eyebrow">تقویم شمسی</span><strong id="calendar-month-title"></strong></div><button class="calendar-nav" id="calendar-next" type="button" aria-label="ماه بعد">›</button></div>
+              <div class="calendar-weekdays" aria-hidden="true"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div>
+              <div class="calendar-grid" id="jalali-calendar-grid" role="grid" aria-label="روزهای ماه"></div>
+              <div class="calendar-footer"><span class="calendar-hint">روز دلخواه را انتخاب کنید</span><span class="calendar-selection" id="calendar-selection"></span></div>
+            </div>
+          </div>
           <fieldset class="time-field"><legend>ساعت مناسب شما</legend><div class="time-options"><span class="slot-state">در حال بررسی ساعت‌های آزاد…</span></div></fieldset>
         </div>
         <button class="booking-submit" type="submit">ثبت درخواست <span>↙</span></button>

@@ -79,6 +79,14 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(first[0], 201)
         self.assertEqual(second[0], 409)
 
+    def test_iranian_phone_formats_and_persian_digits(self):
+        self.assertEqual(server.normalize_phone("09123456789"), "09123456789")
+        self.assertEqual(server.normalize_phone("+989123456789"), "+989123456789")
+        self.assertEqual(server.normalize_phone("۰۹۱۲۳۴۵۶۷۸۹"), "09123456789")
+        self.assertEqual(server.normalize_phone("+۹۸۹۱۲۳۴۵۶۷۸۹"), "+989123456789")
+        with self.assertRaises(ValueError):
+            server.normalize_phone("0912345678")
+
     def test_bad_phone_and_unavailable_property_are_rejected(self):
         day, time = self.future_slot()
         invalid = {"slug": "forest-house", "name": "آزمایش کاربر", "phone": "123", "date": day, "time": time, "appointment": "visit"}
